@@ -125,6 +125,46 @@ You can browse the system and previous research.
                         </div>
 
                     </div>
+                    {{-- Specialization --}}
+
+<div class="form-group mb-4">
+
+    <label for="specialization_id" class="form-label">
+        Project Specialization
+        <span class="required">*</span>
+    </label>
+
+    <select
+        id="specialization_id"
+        name="specialization_id"
+        class="form-control"
+    >
+        <option value="">Select your specialization</option>
+
+        @foreach($specializations as $specialization)
+            <option
+                value="{{ $specialization->id }}"
+                {{ old('specialization_id') == $specialization->id ? 'selected' : '' }}
+            >
+                {{ $specialization->name }}
+            </option>
+        @endforeach
+
+    </select>
+
+    @error('specialization_id')
+        <div class="field-error">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            {{ $message }}
+        </div>
+    @enderror
+
+    <div class="input-hint">
+        <i class="fa-solid fa-circle-info"></i>
+        Select the specialization related to your project.
+    </div>
+
+</div>
 
                 </div>
 

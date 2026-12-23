@@ -19,4 +19,8 @@ class specialization extends Model
     public function committee(){
         return $this->hasOne(committee::class);
     }
+    public function researches()
+{
+    return $this->hasMany(researche::class, 'specialization_id');
+}
 }

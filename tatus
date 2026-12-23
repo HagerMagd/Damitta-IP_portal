@@ -1,0 +1,21 @@
+warning: in the working copy of 'public/assets/Executive_Office/css.css', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'public/assets/admin/css.css', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/dashboard/student/submit_projects.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/layouts/admin/header.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/layouts/admin/sidebar.blade.php', CRLF will be replaced by LF the next time Git touches it
+ app/Http/Controllers/Auth/AuthenticatedSessionController.php  |    2 [32m+[m[31m-[m
+ app/Http/Controllers/Dashboard/Student/ProjectsController.php |    6 [32m+[m[31m-[m
+ app/Http/Requests/dashboard/student/StoreProjectRequest.php   |   66 [32m++[m[31m--[m
+ app/Models/User.php                                           |   15 [32m+[m[31m-[m
+ app/Models/researche.php                                      |   37 [32m+[m[31m-[m
+ app/Models/specialization.php                                 |    4 [32m+[m
+ app/Providers/AppServiceProvider.php                          |   11 [32m+[m[31m-[m
+ database/migrations/2026_03_28_000000_create_users_table.php  |    2 [32m+[m[31m-[m
+ public/assets/Executive_Office/css.css                        | 1658 [32m+++++[m[31m----------------------------------------------------------------------------------[m
+ public/assets/admin/css.css                                   |  136 [32m++++++++[m
+ resources/views/dashboard/student/submit_projects.blade.php   |   40 [32m+++[m
+ resources/views/layouts/admin/header.blade.php                |  218 [32m+++++[m[31m-------[m
+ resources/views/layouts/admin/sidebar.blade.php               |   55 [32m++[m[31m-[m
+ resources/views/layouts/frontend_layouts/header.blade.php     |    2 [32m+[m[31m-[m
+ routes/web.php                                                |   27 [32m+[m[31m-[m
+ 15 files changed, 505 insertions(+), 1774 deletions(-)

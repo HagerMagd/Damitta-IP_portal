@@ -10,6 +10,7 @@ use App\Notifications\ProjectSubmittedNotification;
 use App\Utlis\FileManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Models\specialization;
 
 class ProjectsController extends Controller
 {
@@ -25,8 +26,10 @@ class ProjectsController extends Controller
      * Show the form for creating a new resource.
      */
     public function create()
+
     {
-        return view('dashboard.student.submit_projects');
+         $specializations = specialization::orderBy('name')->get();
+        return view('dashboard.student.submit_projects' ,compact('specializations'));
     }
 
     /**
@@ -49,6 +52,7 @@ class ProjectsController extends Controller
             'title' => $request->title,
             'desc' => $request->desc,
             'status' => 'pending',
+            'specialization_id' => $request->specialization_id,
             'user_id' => auth()->user()->id,
             'hash' => hash('sha256', uniqid()),
         ]);

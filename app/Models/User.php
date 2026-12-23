@@ -73,12 +73,10 @@ class User extends Authenticatable  implements MustVerifyEmail
     {
         return $this->hasMany(vote::class,);
     }
-   public function committeeMembers()
-{
-    return $this->hasMany(CommitteeMember::class, 'user_id');
-}
-
-
+    public function committeeMembers()
+    {
+        return $this->hasMany(CommitteeMember::class, 'user_id');
+    }
 
     public function sendEmailVerificationNotification()
     {
@@ -94,5 +92,10 @@ class User extends Authenticatable  implements MustVerifyEmail
             'id',
             'committee_id'
         );
+    }
+
+    public function executiveReviews()
+    {
+        return $this->hasMany(ExecutiveReview::class, 'executive_id');
     }
 }

@@ -40,7 +40,7 @@
                              @break
 
                              @case('executive')
-                                 <a href="{{ route('executive.dashboard.home') }}">Dashboard</a>
+                                 <a href="{{ route('executive.index') }}">Dashboard</a>
                              @break
                                @case('admin')
                                  <a href="{{ route('admin.dashboard.home') }}">Dashboard</a>

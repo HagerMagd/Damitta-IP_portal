@@ -16,6 +16,7 @@ use App\Http\Controllers\Dashboard\Admin\UserManagementController;
 use App\Http\Controllers\Dashboard\Admin\StudentManagementController as AdminStudentManagementController;
 use App\Http\Controllers\Dashboard\Admin\StudentManagementController;
 use App\Http\Controllers\Dashboard\Admin\StudentManagementController as DashboardAdminStudentManagementController;
+use App\Http\Controllers\Dashboard\Executive\ExecutiveConttoller;
 
 Route::get('/', function () {
     return view('frontend.index');
@@ -124,7 +125,7 @@ Route::middleware(['auth', 'verified'])
     });
 
 
-
+//admin dashboard
 
 Route::middleware(['auth', 'verified'])
     ->prefix('admin')
@@ -156,11 +157,33 @@ Route::middleware(['auth', 'verified'])
 
 
 
+// Executive dashboard
+Route::middleware('auth', 'verified')
+    ->prefix('executive')
+    ->name('executive.')
+    ->group(function () {
+
+        Route::get('/home', [ExecutiveConttoller::class, 'index'])
+            ->name('index');
+
+        Route::get('/researche/{id}', [ExecutiveConttoller::class, 'show'])
+            ->name('researches.show');
+
+        Route::get(
+            '/researches/{researchId}/files/{fileId}/preview',
+            [ExecutiveConttoller::class, 'preview']
+        )->name('researches.preview');
+        
+        Route::post('/researches/{id}/accept', [ExecutiveConttoller::class, 'acceptResearch'])
+            ->name('researches.accept');
+
+        Route::post('/researches/{id}/request-revision', [ExecutiveConttoller::class, 'requestRevision'])
+            ->name('researches.requestRevision');
+    });
 
 
 
 
-Route::middleware(['auth', 'verified']);
 
 Route::middleware('auth')->group(function () {
 

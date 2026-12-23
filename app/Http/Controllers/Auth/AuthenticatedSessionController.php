@@ -36,7 +36,7 @@ class AuthenticatedSessionController extends Controller
             case 'ethics_member':
                 return redirect()->route('ethics.dashboard.home');
             case 'executive':
-                return redirect()->route('executive.dashboard.home');
+                return redirect()->route('admin.executive-members.index');
                 case 'admin':
                 return redirect()->route('admin.dashboard.home');
         }
