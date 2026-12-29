@@ -12,40 +12,33 @@
 
              <!-- Navigation -->
              <nav class="nav">
-                 <a href="/submit" class="nav-link">Submit Work</a>
-                 <a href="/verify" class="nav-link">Verify Project</a>
-                 <a href="/projects" class="nav-link">Browse Projects</a>
-                 <a href="/about" class="nav-link">About</a>
-                 <a href="/contact" class="nav-link">Contact Us</a>
+                 <a href="{{ route('home') }}#process" class="nav-link">How it works</a>
+                 <a href="{{ route('home') }}#executive" class="nav-link">Review stages</a>
+                 <a href="{{ route('home') }}#blockchain" class="nav-link">Blockchain</a>
+                 <a href="{{ route('home') }}#certificate" class="nav-link">Certificate</a>
 
                  <!-- Authentication -->
                  @guest
-                     <a href="/login" class="btn btn-outline">Login</a>
+                     <a href="{{ route('login') }}" class="btn btn-outline">Login</a>
                      <a href="{{ route('register') }}" class="btn btn-primary">Register</a>
                  @endguest
 
                  @auth
 
 
-                   @switch(auth()->user()->role)
-                             @case('student')
-                               <a href="{{ route('student.dashboard.home') }}" class="btn btn-outline">
-                         Dashboard
-                               </a>
-                                
-                             @break
-
-                             @case('committee_member')
-                                 <a href="{{ route('committee.dashboard.home') }}">Dashboard</a>
-                             @break
-
-                             @case('executive')
-                                 <a href="{{ route('executive.index') }}">Dashboard</a>
-                             @break
-                               @case('admin')
-                                 <a href="{{ route('admin.dashboard.home') }}">Dashboard</a>
-                             @break
-                         @endswitch
+                   @php
+                       // Dashboard link for the signed-in role. Only routes that exist are used, so a missing route can never break the page.
+                       $dashRoutes = [
+                           'student' => 'student.dashboard.home',
+                           'executive' => 'executive.index',
+                           'admin' => 'admin.dashboard.home',
+                           'committee_member' => 'committee.dashboard.home',
+                       ];
+                       $dashName = $dashRoutes[auth()->user()->role] ?? null;
+                   @endphp
+                   @if ($dashName && \Illuminate\Support\Facades\Route::has($dashName))
+                       <a href="{{ route($dashName) }}" class="btn btn-outline">Dashboard</a>
+                   @endif
                         <form action="{{ route('logout') }}" method="POST" style="display:inline;">
                          @csrf
                          <button type="submit" class="btn btn-primary">

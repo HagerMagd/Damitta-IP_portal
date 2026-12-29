@@ -30,10 +30,10 @@
                 <div class="footer-links">
                     <h4>Quick Links</h4>
                     <ul>
-                        <li><a href="index.html">Home</a></li>
-                        <li><a href="verify.html">Verify Project</a></li>
-                        <li><a href="projects.html">Browse Projects</a></li>
-                        <li><a href="about.html">About</a></li>
+                        <li><a href="{{ route('home') }}">Home</a></li>
+                        <li><a href="{{ route('home') }}#process">How it works</a></li>
+                        <li><a href="{{ route('home') }}#blockchain">Blockchain record</a></li>
+                        <li><a href="{{ route('home') }}#certificate">Certificate</a></li>
                     </ul>
                 </div>
                 
@@ -41,17 +41,15 @@
                 <div class="footer-links">
                     <h4>Support</h4>
                     <ul>
-                        <li><a href="contact.html">Contact Us</a></li>
-                        <li><a href="#">Help Center</a></li>
-                        <li><a href="#">Privacy Policy</a></li>
-                        <li><a href="#">Terms of Service</a></li>
+                        <li><a href="{{ route('login') }}">Login</a></li>
+                        <li><a href="{{ route('register') }}">Register</a></li>
                     </ul>
                 </div>
                 
             </div>
             
             <div class="footer-bottom">
-                <p>&copy; 2024 Damietta IP Portal. All rights reserved. Powered by blockchain technology.</p>
+                <p>&copy; {{ date('Y') }} Damietta IP Portal. All rights reserved. Powered by blockchain technology.</p>
             </div>
         </div>
     </footer>

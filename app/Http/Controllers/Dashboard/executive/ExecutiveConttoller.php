@@ -7,39 +7,56 @@ use App\Models\committee;
 use App\Models\researche;
 use App\Models\ResearchFile;
 use App\Models\ExecutiveReview;
+use App\Notifications\ResearchAcceptedNotification;
+use App\Notifications\ResearchRevisionNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
 
 class ExecutiveConttoller extends Controller
 {
+
+
+
     public function index(Request $request)
     {
         $request->validate([
             'search' => 'nullable|string|max:255',
-            'status' => 'nullable|in:pending,under_review,revision_required,committee_review,approved,rejected',
+            'status' => 'nullable|in:pending,revision_required',
         ]);
 
         $search = $request->search;
         $status = $request->status;
 
-        $totalResearches = researche::count();
-        $pendingResearches = researche::where('status', 'pending')->count();
-        $underReviewResearches = researche::where('status', 'under_review')->count();
-        $approvedResearches = researche::where('status', 'approved')->count();
-        $rejectedResearches = researche::where('status', 'rejected')->count();
+        // Count active requests only
+        $totalResearches = researche::whereIn('status', [
+            'pending',
+            'revision_required',
+        ])->count();
 
+        $pendingResearches = researche::where('status', 'pending')->count();
+
+        $revisionRequiredResearches = researche::where(
+            'status',
+            'revision_required'
+        )->count();
+
+        // Get active research requests
         $researches = researche::with([
             'user',
             'committee',
-            'researchesfiles'
+            'researchesfiles',
         ])
+            ->whereIn('status', [
+                'pending',
+                'revision_required',
+            ])
             ->when($search, function ($query) use ($search) {
                 $query->where(function ($query) use ($search) {
-                    $query->where('title', 'like', "%$search%")
+                    $query->where('title', 'like', "%{$search}%")
                         ->orWhereHas('user', function ($query) use ($search) {
-                            $query->where('name', 'like', "%$search%")
-                                ->orWhere('email', 'like', "%$search%");
+                            $query->where('name', 'like', "%{$search}%")
+                                ->orWhere('email', 'like', "%{$search}%");
                         });
                 });
             })
@@ -50,17 +67,31 @@ class ExecutiveConttoller extends Controller
             ->paginate(10)
             ->withQueryString();
 
+        // Notifications
+        $unreadNotificationsCount = auth()->user()
+            ->unreadNotifications()
+            ->count();
+
+        $notifications = auth()->user()
+            ->notifications()
+            ->latest()
+            ->take(5)
+            ->get();
+
         return view('dashboard.executive.index', compact(
             'researches',
             'totalResearches',
             'pendingResearches',
-            'underReviewResearches',
-            'approvedResearches',
-            'rejectedResearches',
+            'revisionRequiredResearches',
             'search',
-            'status'
+            'status',
+            'unreadNotificationsCount',
+            'notifications'
         ));
     }
+
+
+
 
     public function show($id)
     {
@@ -68,7 +99,13 @@ class ExecutiveConttoller extends Controller
             'user',
             'committee',
             'researchesfiles',
-            'specialization'
+            'specialization',
+
+            // Load executive review history with executive user
+            'executive_reviews' => function ($query) {
+                $query->with('executive')->latest();
+            },
+
         ])->findOrFail($id);
 
         // Find the suggested intellectual committee
@@ -93,14 +130,14 @@ class ExecutiveConttoller extends Controller
 
 
 
+
+
     public function acceptResearch(Request $request, $id)
     {
-        // Validate the selected committee
         $validated = $request->validate([
             'committee_id' => ['required', 'exists:committees,id'],
         ]);
 
-        // Make sure the selected committee is an intellectual committee
         $selectedCommittee = committee::where('id', $validated['committee_id'])
             ->where('type', 'intellectual')
             ->first();
@@ -111,34 +148,40 @@ class ExecutiveConttoller extends Controller
                 ->withInput();
         }
 
-        DB::transaction(function () use ($id, $selectedCommittee) {
+        $research = DB::transaction(function () use ($id, $selectedCommittee) {
 
             $research = researche::lockForUpdate()->findOrFail($id);
 
-            // Only pending researches can be accepted by the executive office
             if ($research->status !== 'pending') {
                 abort(422, 'This research cannot be accepted in its current status.');
             }
 
-            // Save the selected committee and forward the research
             $research->update([
                 'committee_id' => $selectedCommittee->id,
                 'status' => 'under_review',
             ]);
 
-            // Record the executive approval
             ExecutiveReview::create([
                 'research_id' => $research->id,
                 'executive_id' => auth()->id(),
                 'action' => 'accepted',
                 'notes' => null,
             ]);
+
+            return $research;
         });
+
+        // Notify the researcher after the transaction succeeds
+        $research->user->notify(
+            new ResearchAcceptedNotification($research, $selectedCommittee)
+        );
 
         return redirect()
             ->route('executive.index')
             ->with('success', 'Research accepted and forwarded to the selected committee successfully.');
     }
+
+
 
 
     public function requestRevision(Request $request, $id)
@@ -147,7 +190,7 @@ class ExecutiveConttoller extends Controller
             'notes' => 'required|string|max:2000',
         ]);
 
-        DB::transaction(function () use ($id, $validated) {
+        $research = DB::transaction(function () use ($id, $validated) {
 
             $research = researche::lockForUpdate()->findOrFail($id);
 
@@ -165,12 +208,20 @@ class ExecutiveConttoller extends Controller
             $research->update([
                 'status' => 'revision_required',
             ]);
+
+            return $research;
         });
+
+        // Notify the researcher after the transaction succeeds
+        $research->user->notify(
+            new ResearchRevisionNotification($research, $validated['notes'])
+        );
 
         return redirect()
             ->route('executive.index')
             ->with('success', 'Revision requested successfully.');
     }
+
 
     public function preview($researchId, $fileId)
     {

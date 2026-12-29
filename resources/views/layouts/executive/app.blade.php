@@ -20,10 +20,12 @@
 
 <body>
 
+
     {{-- Sidebar --}}
     @include('layouts.executive.sidebar')
 
     {{-- Main Content --}}
+    
     @yield('body')
     
 

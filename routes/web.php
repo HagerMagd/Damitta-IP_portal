@@ -17,26 +17,40 @@ use App\Http\Controllers\Dashboard\Admin\StudentManagementController as AdminStu
 use App\Http\Controllers\Dashboard\Admin\StudentManagementController;
 use App\Http\Controllers\Dashboard\Admin\StudentManagementController as DashboardAdminStudentManagementController;
 use App\Http\Controllers\Dashboard\Executive\ExecutiveConttoller;
+use App\Http\Controllers\Dashboard\Executive\NotificationController as ExecutiveNotificationController;
 
 Route::get('/', function () {
     return view('frontend.index');
 })->name('home');
 
 //student dashboard
-Route::middleware(['auth', 'verified'])->prefix('/student')->name('student.dashboard.')->group(function () {
-    Route::get('/dashboard', [StudentControlle::class, 'index'])->name('home');
-    Route::resource('/profile', StudentProfileController::class);
-    Route::resource('/projects', ProjectsController::class);
 
-    //Notifications system
-    Route::get('/notifications', [NotificationController::class, 'index'])
+Route::middleware(['auth', 'verified'])
+    ->prefix('/student')
+    ->name('student.dashboard.')
+    ->group(function () {
 
-        ->name('notifications.index');
-    Route::get('/notifications/{id}', [NotificationController::class, 'read'])
-        ->name('notifications.read');
-    Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])
-        ->name('notifications.readAll');
-});
+        Route::get('/projects/{id}/files/{fileId}/download', [ProjectsController::class, 'downloadFile'])
+            ->name('projects.files.download');
+
+        Route::resource('/projects', ProjectsController::class);
+        Route::get('/dashboard', [StudentControlle::class, 'index'])
+            ->name('home');
+
+        Route::resource('/profile', StudentProfileController::class);
+
+        Route::resource('/projects', ProjectsController::class);
+
+        // Notifications system
+        Route::get('/notifications', [NotificationController::class, 'index'])
+            ->name('notifications.index');
+
+        Route::get('/notifications/{id}', [NotificationController::class, 'read'])
+            ->name('notifications.read');
+
+        Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])
+            ->name('notifications.readAll');
+    });
 
 Route::middleware(['auth', 'verified'])
     ->prefix('admin')
@@ -173,12 +187,18 @@ Route::middleware('auth', 'verified')
             '/researches/{researchId}/files/{fileId}/preview',
             [ExecutiveConttoller::class, 'preview']
         )->name('researches.preview');
-        
+
         Route::post('/researches/{id}/accept', [ExecutiveConttoller::class, 'acceptResearch'])
             ->name('researches.accept');
 
         Route::post('/researches/{id}/request-revision', [ExecutiveConttoller::class, 'requestRevision'])
             ->name('researches.requestRevision');
+
+        Route::get('/notifications/{id}', [ExecutiveNotificationController::class, 'read'])
+            ->name('notifications.read');
+
+        Route::post('/notifications/read-all', [ExecutiveNotificationController::class, 'markAllAsRead'])
+            ->name('notifications.readAll');
     });
 
 

@@ -466,6 +466,90 @@
         </div>
 
 
+{{-- Executive Review History --}}
+<div class="card border-0 shadow-sm mb-4">
+
+    <div class="card-header bg-white py-3">
+        <h6 class="fw-bold mb-0">
+            <i class="fa-solid fa-clock-rotate-left text-primary me-2"></i>
+            Executive Review History
+        </h6>
+    </div>
+
+    <div class="card-body">
+
+        @forelse($research->executive_reviews as $review)
+
+            <div class="d-flex gap-3 mb-4">
+
+                <div>
+                    @if($review->action == 'accepted')
+                        <span class="badge bg-success rounded-circle p-2">
+                            <i class="fa-solid fa-check"></i>
+                        </span>
+                    @else
+                        <span class="badge bg-warning text-dark rounded-circle p-2">
+                            <i class="fa-solid fa-rotate-left"></i>
+                        </span>
+                    @endif
+                </div>
+
+                <div class="flex-grow-1">
+
+                    <div class="d-flex justify-content-between flex-wrap gap-2">
+
+                        <h6 class="fw-semibold mb-1">
+                            {{ $review->action == 'accepted' ? 'Research Accepted' : 'Revision Requested' }}
+                        </h6>
+
+                        <small class="text-muted">
+                            {{ $review->created_at->format('d M Y - h:i A') }}
+                        </small>
+
+                    </div>
+
+                    <p class="text-muted small mb-1">
+                        By:
+                        {{ $review->executive->name ?? 'Unknown Executive' }}
+                    </p>
+
+                    @if($review->notes)
+                        <div class="bg-light rounded p-3 mt-2">
+                            <small class="fw-semibold text-muted d-block mb-1">
+                                Notes
+                            </small>
+
+                            <p class="mb-0 small">
+                                {{ $review->notes }}
+                            </p>
+                        </div>
+                    @endif
+
+                </div>
+
+            </div>
+
+            @if(!$loop->last)
+                <hr>
+            @endif
+
+        @empty
+
+            <div class="text-center py-4">
+
+                <i class="fa-solid fa-clock-rotate-left text-muted fs-3 mb-2"></i>
+
+                <p class="text-muted mb-0">
+                    No executive reviews have been recorded yet.
+                </p>
+
+            </div>
+
+        @endforelse
+
+    </div>
+</div>
+
         {{-- File Preview Modal --}}
         <div class="modal fade" id="filePreviewModal" tabindex="-1">
 
